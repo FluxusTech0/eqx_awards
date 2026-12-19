@@ -20,6 +20,10 @@ interface Props<T extends TableName> {
   describe: (row: Item<T>) => string;
   renderItem: (row: Item<T>) => ReactNode;
   prepare?: (values: Values) => Promise<Values>;
+  /** Texto do pop-up de exclusão, quando apagar o registro leva outras coisas junto. */
+  removeMessage?: (row: Item<T>) => string;
+  /** Exclusão própria; sem ela, apaga só a linha. */
+  onRemove?: (row: Item<T>) => Promise<void>;
 }
 
 interface ItemProps<T extends TableName> {
@@ -80,14 +84,15 @@ export function CrudSection<T extends TableName>(props: Props<T>) {
   async function remove(row: Item<T>) {
     const accepted = await confirmAction({
       title: `Excluir "${describe(row)}"?`,
-      message: 'Essa ação não pode ser desfeita.',
+      message: props.removeMessage?.(row) ?? 'Essa ação não pode ser desfeita.',
       confirmLabel: 'Excluir',
       danger: true,
     });
     if (!accepted) return;
     setError('');
     try {
-      await deleteRow(table, row.id);
+      if (props.onRemove) await props.onRemove(row);
+      else await deleteRow(table, row.id);
       await refresh(table);
     } catch (cause) {
       setError(errorMessage(cause));

@@ -40,6 +40,7 @@ ${[...tables.keys()].map((t) => `      ${t}: Table<${pascal(t)}Row>;\n`).join(''
     Views: Record<never, never>;
     Functions: {
       is_admin: { Args: NoArgs; Returns: boolean };
+      delete_test_event: { Args: { p_event_id: string }; Returns: undefined };
       current_voter: { Args: NoArgs; Returns: { id: string; display_name: string }[] };
       category_nominees: {
         Args: { p_category_id: string };

@@ -26,6 +26,8 @@ const BY_MESSAGE: Record<string, string> = {
   INVALID_STATUS: 'A edição não está em um estado que permita essa ação.',
   EVENT_LOCKED: 'A votação desta edição já abriu: este conteúdo está travado.',
   EVENT_HAS_VOTES: 'Esta edição já tem votos.',
+  FORBIDDEN: 'Só um administrador pode fazer isso.',
+  NOT_TEST_EVENT: 'Só edições marcadas como teste podem ser excluídas com tudo.',
   CANNOT_REOPEN_VOTING: 'A votação encerrada não pode ser reaberta.',
 };
 

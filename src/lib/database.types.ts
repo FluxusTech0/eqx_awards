@@ -69,6 +69,7 @@ export type EventsRow = {
   transition_audio_media_id: string | null;
   nominee_animation: string;
   nominee_seconds: number;
+  is_test: boolean;
 };
 
 export type MediaAssetsRow = {
@@ -165,6 +166,7 @@ export type Database = {
     Views: Record<never, never>;
     Functions: {
       is_admin: { Args: NoArgs; Returns: boolean };
+      delete_test_event: { Args: { p_event_id: string }; Returns: undefined };
       current_voter: { Args: NoArgs; Returns: { id: string; display_name: string }[] };
       category_nominees: {
         Args: { p_category_id: string };
