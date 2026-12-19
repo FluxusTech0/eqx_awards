@@ -1,4 +1,5 @@
 // Desenha o gráfico num <canvas> e baixa como PNG, sem biblioteca.
+import { downloadBlob, slug } from '../../lib/download';
 import { countLabel, formatShare, labelPosition, voteLabel, type Slice } from './chart';
 
 const WIDTH = 1080;
@@ -33,14 +34,14 @@ function wrap(context: CanvasRenderingContext2D, text: string, width: number): s
   return lines;
 }
 
-interface ChartImage {
+export interface ChartImage {
   title: string;
   /** edição a que o gráfico pertence */
   subtitle: string;
   slices: Slice[];
 }
 
-function draw({ title, subtitle, slices }: ChartImage): HTMLCanvasElement {
+export function drawChart({ title, subtitle, slices }: ChartImage): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Este navegador não consegue gerar a imagem.');
@@ -111,23 +112,10 @@ function draw({ title, subtitle, slices }: ChartImage): HTMLCanvasElement {
   return canvas;
 }
 
-const slug = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '') || 'grafico';
-
 export async function downloadChart(chart: ChartImage): Promise<void> {
-  const canvas = draw(chart);
+  const canvas = drawChart(chart);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('Não foi possível gerar a imagem.');
 
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = `votacao-${slug(`${chart.title} ${chart.subtitle}`)}.png`;
-  link.click();
-  // dá tempo de o navegador começar o download antes de liberar a memória
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  downloadBlob(blob, `votacao-${slug(`${chart.title} ${chart.subtitle}`) || 'grafico'}.png`);
 }

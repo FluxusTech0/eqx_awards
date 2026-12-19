@@ -3,6 +3,7 @@ import { useState, type MouseEvent } from 'react';
 import { OscarIcon } from '../components/ui/OscarIcon';
 import { VoteChart } from '../features/hall/VoteChart';
 import { CategoryIcon } from '../features/categories/CategoryIcon';
+import { ExportButtons } from '../features/export/ExportButtons';
 import { Loading, Message } from '../components/ui/feedback';
 import type { HallEdition, HallNominee } from '../features/hall/buildHall';
 import { useHall } from '../features/hall/useHall';
@@ -180,6 +181,7 @@ function Editions() {
           <h2 className="text-center text-3xl">
             {edition.name} <span className="text-gold">{edition.year}</span>
           </h2>
+          <ExportButtons edition={edition} />
           <Content edition={edition} />
         </section>
       ))}

@@ -1,3 +1,4 @@
+import { confirmAction } from '../components/ui/confirmStore';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type MouseEvent } from 'react';
 import { CrudSection } from '../components/ui/CrudSection';
@@ -20,7 +21,7 @@ import { requireSupabase } from '../lib/supabase';
 const EVENT_MEDIA = [
   ['opening_audio_media_id', '1. Música de abertura', 'audio', 'Toca ao clicar em “Iniciar abertura”, junto com as cortinas.'],
   ['transition_audio_media_id', '2. Som de transição', 'audio', 'Toca quando aparece o nome de cada categoria.'],
-  ['suspense_audio_media_id', '3. Música de suspense', 'audio', 'Toca do “Iniciar suspense” até a carta abrir. Uma categoria pode ter a sua própria.'],
+  ['suspense_audio_media_id', '3. Música de suspense', 'audio', 'Toca do “Revelar vencedor” até a carta abrir. Uma categoria pode ter a sua própria.'],
   ['winner_audio_media_id', '4. Música de vitória', 'audio', 'Toca quando o vencedor aparece. Uma categoria pode ter a sua própria.'],
   ['applause_audio_media_id', '5. Aplausos', 'audio', 'Toca junto com a vitória e na tela de encerramento.'],
   ['background_media_id', 'Imagem de fundo da cerimônia', 'image', 'Fica atrás de tudo na projeção. Fundos escuros deixam o texto mais legível.'],
@@ -74,7 +75,7 @@ function eventFields(media: Media[], hasReveal: boolean): Field[] {
     { group: 'Noite da cerimônia', name: 'opening_text', label: 'Frase de abertura da cerimônia', type: 'textarea', hint: 'Aparece na projeção, logo depois das cortinas.' },
     { group: 'Noite da cerimônia', name: 'closing_text', label: 'Texto de encerramento', type: 'textarea', hint: 'Última tela da noite.' },
     { group: 'Ritmo do show', name: 'countdown_seconds', label: 'Contagem regressiva (segundos)', type: 'number', required: true, hint: 'Na abertura. Use 0 para desligar.' },
-    { group: 'Ritmo do show', name: 'suspense_seconds', label: 'Duração do suspense (segundos)', type: 'number', required: true, hint: 'Tempo do envelope antes de revelar.' },
+    { group: 'Ritmo do show', name: 'suspense_seconds', label: 'Duração do suspense (segundos)', type: 'number', required: true, hint: 'Quanto tempo a música toca entre “Revelar vencedor” e a carta abrir.' },
     { group: 'Ritmo do show', name: 'default_volume', label: 'Volume inicial (0 a 100)', type: 'number', required: true },
     { group: 'Ritmo do show', name: 'confetti_enabled', label: 'Confetes na revelação', type: 'checkbox' },
     ...(hasReveal ? REVEAL_FIELDS : []),
@@ -154,10 +155,18 @@ function AdminUsers({ admins }: { admins: AdminsRow[] }) {
   }
 
   async function remove(event: MouseEvent<HTMLButtonElement>) {
-    if (!window.confirm('Remover o acesso deste administrador?')) return;
+    // lido antes de esperar a resposta: depois disso o evento já não aponta para o botão
+    const id = event.currentTarget.value;
+    const accepted = await confirmAction({
+      title: 'Remover este administrador?',
+      message: 'A pessoa perde o acesso ao painel.',
+      confirmLabel: 'Remover',
+      danger: true,
+    });
+    if (!accepted) return;
     setError('');
     try {
-      await deleteRow('admins', event.currentTarget.value, 'user_id');
+      await deleteRow('admins', id, 'user_id');
       await refresh('admins');
     } catch (cause) {
       setError(errorMessage(cause));

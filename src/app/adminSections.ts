@@ -60,4 +60,10 @@ export const ADMIN_SECTIONS = [
     group: 'No evento',
     help: 'Depois da cerimônia, arquive a edição para guardar os vencedores no histórico.',
   },
+  {
+    path: 'backup',
+    label: 'Backup',
+    group: 'Segurança',
+    help: 'Baixe uma cópia de tudo. Faça antes de grandes mudanças e depois da cerimônia.',
+  },
 ] as const;

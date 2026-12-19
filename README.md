@@ -76,6 +76,18 @@ Faça um teste de áudio no Discord com um amigo antes do dia.
 - Só vota quem tem um código. O banco guarda apenas o hash dele. Desmarque "Pode votar" para bloquear alguém.
 - Outro administrador: crie a conta no painel do Supabase e adicione o e-mail em **Configurações**.
 
+## Exportar Word e PDF
+
+No **Hall da Fama**, cada edição tem os botões **Exportar Word** e **Exportar PDF**, com ganhadores, fotos, frases, indicados e votos, e o nome da premiação no rodapé. Saem apenas os resultados já revelados.
+
+## Demonstração
+
+`npm run demo` abre o site em http://localhost:5180 com dados de exemplo (participantes, votação aberta, cerimônia e Hall da Fama). Usa um banco em memória: o Supabase real não é tocado e nada é salvo. Os logins aparecem no terminal.
+
+## Backup
+
+**Admin > Backup** baixa um `.zip` com os dados em pastas (e, se marcado, as imagens e músicas). Não inclui quem votou em quem, os códigos nem as contas de admin, e mostra vencedores ainda não revelados. Também dá para baixar os mesmos dados em **Excel**, **PDF** ou **Word** (sem os arquivos de mídia), com gráficos de votação, ganhadores, frases e participação de cada edição. Antes de baixar, escolha **uma edição** ou todas. Não há restauração automática: os arquivos são JSON, para consulta e recadastro.
+
 ## Publicar no GitHub Pages
 
 O arquivo `.github/workflows/deploy.yml` testa, gera e publica o site a cada `git push` na `master`.

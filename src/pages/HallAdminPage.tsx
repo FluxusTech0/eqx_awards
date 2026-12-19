@@ -1,3 +1,4 @@
+import { confirmAction } from '../components/ui/confirmStore';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '../components/ui/Button';
@@ -45,13 +46,24 @@ function Edition({ event, categories, results }: Props) {
     }
   }
 
-  function publishPending() {
-    if (window.confirm(`Publicar ${pending.length} resultado(s)? Não é possível desfazer.`)) {
+  async function publishPending() {
+    const accepted = await confirmAction({
+      title: `Publicar ${pending.length} resultado(s)?`,
+      message: 'Os vencedores ficam públicos. Não é possível desfazer.',
+      confirmLabel: 'Publicar',
+      danger: true,
+    });
+    if (accepted) {
       void run(() => publish(pending.map((c) => c.id)));
     }
   }
-  function archive() {
-    if (window.confirm('Arquivar a edição? Todos os indicados ficam públicos.')) {
+  async function archive() {
+    const accepted = await confirmAction({
+      title: 'Arquivar a edição?',
+      message: 'Todos os indicados ficam públicos no Hall da Fama.',
+      confirmLabel: 'Arquivar',
+    });
+    if (accepted) {
       void run(() => saveRow('events', { status: 'archived' }, event.id));
     }
   }

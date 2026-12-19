@@ -1,5 +1,5 @@
+import { confirmAction } from '../../components/ui/confirmStore';
 import {
-  Drum,
   LogOut,
   Maximize,
   PartyPopper,
@@ -9,7 +9,6 @@ import {
   RotateCcw,
   SkipBack,
   SkipForward,
-  Timer,
   Users,
   Volume2,
   VolumeX,
@@ -151,7 +150,12 @@ export function Presenter({ data }: { data: CeremonyData }) {
   }
 
   async function archive() {
-    if (!window.confirm('Arquivar a edição no Hall da Fama?')) return;
+    const accepted = await confirmAction({
+      title: 'Arquivar a edição?',
+      message: 'Ela vai para o Hall da Fama e todos os indicados ficam públicos.',
+      confirmLabel: 'Arquivar',
+    });
+    if (!accepted) return;
     try {
       await saveRow('events', { status: 'archived' }, event.id);
       await refresh('events');
@@ -180,10 +184,7 @@ export function Presenter({ data }: { data: CeremonyData }) {
   function showNominees() {
     dispatch({ type: 'showNominees' });
   }
-  function startSuspense() {
-    dispatch({ type: 'suspense', auto: false });
-  }
-  function revealWithCountdown() {
+  function revealWithSuspense() {
     dispatch({ type: 'suspense', auto: true });
   }
   function revealWinner() {
@@ -198,8 +199,14 @@ export function Presenter({ data }: { data: CeremonyData }) {
   function toggleMute() {
     dispatch({ type: 'toggleMute' });
   }
-  function restart() {
-    if (window.confirm('Reiniciar a apresentação?')) dispatch({ type: 'restart' });
+  async function restart() {
+    const accepted = await confirmAction({
+      title: 'Reiniciar a apresentação?',
+      message: 'A cerimônia volta para a tela de espera.',
+      confirmLabel: 'Reiniciar',
+      danger: true,
+    });
+    if (accepted) dispatch({ type: 'restart' });
   }
 
   const running = screen !== 'waiting';
@@ -211,11 +218,17 @@ export function Presenter({ data }: { data: CeremonyData }) {
     waiting: { icon: Play, label: 'Iniciar abertura', hint: 'Sobem as cortinas, toca a música de abertura e aparece a sua frase.', onClick: start },
     opening: { icon: SkipForward, label: 'Primeira categoria', hint: 'Começa o primeiro prêmio da noite.', onClick: next },
     category: { icon: Users, label: 'Exibir indicados', hint: 'Mostra quem está concorrendo.', onClick: showNominees },
-    nominees: { icon: Drum, label: 'Iniciar suspense', hint: 'Toca a música de suspense. Você decide a hora de revelar.', onClick: startSuspense },
-    suspense: {
+    nominees: {
       icon: OscarIcon,
       label: 'Revelar vencedor',
-      hint: state.auto ? 'Revela sozinho ao fim da contagem.' : 'Aperte quando o suspense estiver no ponto.',
+      hint: `Toca o suspense por ${event.suspense_seconds}s, a carta abre e mostra quem venceu.`,
+      onClick: revealWithSuspense,
+      disabled: winners.length === 0,
+    },
+    suspense: {
+      icon: OscarIcon,
+      label: 'Revelar agora',
+      hint: 'A carta sai sozinha ao fim do suspense.',
       onClick: revealWinner,
       disabled: winners.length === 0,
     },
@@ -281,12 +294,6 @@ export function Presenter({ data }: { data: CeremonyData }) {
         )}
 
         <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
-          {screen === 'nominees' && (
-            <button type="button" className={SECONDARY} onClick={revealWithCountdown} disabled={winners.length === 0}>
-              <Timer aria-hidden className="size-4" />
-              Revelar com contagem
-            </button>
-          )}
           <button type="button" className={SECONDARY} onClick={previous} disabled={!running || screen === 'opening'}>
             <SkipBack aria-hidden className="size-4" />
             Voltar

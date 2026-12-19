@@ -1,3 +1,4 @@
+import { confirmAction } from './confirmStore';
 import { useState, type ReactNode } from 'react';
 import { deleteRow, saveRow, useRefresh, type Row, type TableName } from '../../lib/crud';
 import { errorMessage } from '../../lib/errors';
@@ -77,7 +78,13 @@ export function CrudSection<T extends TableName>(props: Props<T>) {
   }
 
   async function remove(row: Item<T>) {
-    if (!window.confirm(`Excluir "${describe(row)}"? Essa ação não pode ser desfeita.`)) return;
+    const accepted = await confirmAction({
+      title: `Excluir "${describe(row)}"?`,
+      message: 'Essa ação não pode ser desfeita.',
+      confirmLabel: 'Excluir',
+      danger: true,
+    });
+    if (!accepted) return;
     setError('');
     try {
       await deleteRow(table, row.id);

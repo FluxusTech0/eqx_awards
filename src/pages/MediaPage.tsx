@@ -1,3 +1,4 @@
+import { confirmAction } from '../components/ui/confirmStore';
 import {
   startTransition,
   useActionState,
@@ -148,8 +149,14 @@ function MediaCard({ asset }: { asset: Media }) {
     }
   }
 
-  function handleRemove() {
-    if (window.confirm(`Excluir "${asset.file_name}"? Essa ação não pode ser desfeita.`)) {
+  async function handleRemove() {
+    const accepted = await confirmAction({
+      title: `Excluir "${asset.file_name}"?`,
+      message: 'Essa ação não pode ser desfeita.',
+      confirmLabel: 'Excluir',
+      danger: true,
+    });
+    if (accepted) {
       void run(() => deleteMedia(asset));
     }
   }

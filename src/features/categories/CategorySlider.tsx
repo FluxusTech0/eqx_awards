@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState, type MouseEvent } from 'react';
 import type { ActiveCategory } from '../home/useActiveEvent';
 import { CategoryIcon } from './CategoryIcon';
@@ -10,26 +10,22 @@ const EXIT = { opacity: 0, x: -80 };
 const SLIDE = { duration: 0.6, ease: 'easeOut' } as const;
 const ARROW = 'rounded-full border border-white/20 bg-black/40 p-2 transition hover:border-gold hover:text-gold';
 
-/** Vitrine que passa sozinha pelas categorias; para enquanto o mouse ou o foco está nela. */
+/** Vitrine que passa sozinha pelas categorias; só para se a pessoa apertar "Pausar". */
 export function CategorySlider({ categories }: { categories: ActiveCategory[] }) {
   const [position, setPosition] = useState(0);
   const [paused, setPaused] = useState(false);
-  const reduced = useReducedMotion();
   const total = categories.length;
   const index = position % total;
   const category = categories[index] as ActiveCategory;
 
   useEffect(() => {
-    if (paused || reduced || total < 2) return;
+    if (paused || total < 2) return;
     const timer = setTimeout(() => setPosition(index + 1), 3500);
     return () => clearTimeout(timer);
-  }, [index, paused, reduced, total]);
+  }, [index, paused, total]);
 
-  function pause() {
-    setPaused(true);
-  }
-  function resume() {
-    setPaused(false);
+  function togglePause() {
+    setPaused((value) => !value);
   }
   function previous() {
     setPosition((index - 1 + total) % total);
@@ -45,10 +41,6 @@ export function CategorySlider({ categories }: { categories: ActiveCategory[] })
     <div
       aria-roledescription="carrossel"
       aria-label="Categorias em destaque"
-      onMouseEnter={pause}
-      onMouseLeave={resume}
-      onFocus={pause}
-      onBlur={resume}
       className="relative overflow-hidden rounded-3xl border border-gold/30 bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--color-gold)_25%,transparent),transparent_70%)] px-4 py-10 text-center"
     >
       <AnimatePresence mode="wait" initial={false}>
@@ -69,7 +61,7 @@ export function CategorySlider({ categories }: { categories: ActiveCategory[] })
         </motion.div>
       </AnimatePresence>
       {total > 1 && (
-        <div className="mt-6 flex items-center justify-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button type="button" className={ARROW} onClick={previous} aria-label="Categoria anterior">
             <ChevronLeft aria-hidden className="size-5" />
           </button>
@@ -86,6 +78,9 @@ export function CategorySlider({ categories }: { categories: ActiveCategory[] })
           ))}
           <button type="button" className={ARROW} onClick={next} aria-label="Próxima categoria">
             <ChevronRight aria-hidden className="size-5" />
+          </button>
+          <button type="button" className={ARROW} onClick={togglePause} aria-label={paused ? 'Retomar' : 'Pausar'}>
+            {paused ? <Play aria-hidden className="size-5" /> : <Pause aria-hidden className="size-5" />}
           </button>
         </div>
       )}

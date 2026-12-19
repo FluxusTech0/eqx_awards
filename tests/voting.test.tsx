@@ -28,6 +28,7 @@ test('só envia depois da confirmação e informa a falha por categoria', async 
   render(<Ballot categories={[category('a'), category('b')]} saved={{}} allowChange onSaved={onSaved} />);
 
   fireEvent.click(screen.getByRole('radio', { name: /Indicado a/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Próximo' }));
   fireEvent.click(screen.getByRole('radio', { name: /Indicado b/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Revisar e enviar (2)' }));
   expect(castVote).not.toHaveBeenCalled();
@@ -36,6 +37,23 @@ test('só envia depois da confirmação e informa a falha por categoria', async 
   expect(await screen.findByText('Categoria b: A votação não está aberta.')).toBeTruthy();
   expect(castVote.mock.calls).toEqual([['a', 'a-1'], ['b', 'b-1']]);
   expect(onSaved).toHaveBeenCalledOnce();
+});
+
+test('só passa para o próximo prêmio depois de escolher', () => {
+  const category = (id: string) => ({
+    id,
+    name: `Categoria ${id}`,
+    description: null,
+    nominees: [{ id: `${id}-1`, name: `Indicado ${id}`, description: null }],
+  });
+  render(<Ballot categories={[category('a'), category('b')]} saved={{}} allowChange onSaved={vi.fn()} />);
+  const next = screen.getByRole('button', { name: 'Próximo' }) as HTMLButtonElement;
+
+  expect(next.disabled).toBe(true);
+  expect(screen.queryByText('Categoria b')).toBeNull();
+  fireEvent.click(screen.getByRole('radio'));
+  fireEvent.click(next);
+  expect(screen.getByText('Categoria b')).toBeTruthy();
 });
 
 test('voto já registrado fica travado quando não pode trocar', () => {

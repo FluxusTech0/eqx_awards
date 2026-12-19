@@ -1,3 +1,4 @@
+import { confirmAction } from '../components/ui/confirmStore';
 import { useState, type ChangeEvent } from 'react';
 import { CrudSection } from '../components/ui/CrudSection';
 import { Message } from '../components/ui/feedback';
@@ -34,8 +35,15 @@ function Person({ person }: { person: ParticipantsRow }) {
     }
   }
 
-  function handleGenerate() {
-    if (person.has_code && !window.confirm('Gerar outro código? O anterior deixa de funcionar.')) return;
+  async function handleGenerate() {
+    if (person.has_code) {
+      const accepted = await confirmAction({
+        title: `Gerar outro código para ${person.display_name}?`,
+        message: 'O código anterior deixa de funcionar.',
+        confirmLabel: 'Gerar novo',
+      });
+      if (!accepted) return;
+    }
     void run(async () => {
       const { data, error: failure } = await requireSupabase().rpc('generate_code', {
         p_participant_id: person.id,

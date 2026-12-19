@@ -6,8 +6,9 @@ import { FitBox } from './FitBox';
 import type { Scene, SceneNominee } from './scene';
 import { Statuette } from './Statuette';
 
-const WINNER_FROM = { opacity: 0, scale: 0.4, rotateX: 90 };
-const WINNER_TO = { opacity: 1, scale: 1, rotateX: 0 };
+// Entra maior e assenta: partindo de pequeno (ou em 3D) o navegador amplia uma imagem pequena e ela fica embaçada.
+const WINNER_FROM = { opacity: 0, scale: 1.18 };
+const WINNER_TO = { opacity: 1, scale: 1 };
 const WINNER_SPRING = { type: 'spring', duration: 1.4, delay: 0.4 } as const;
 
 function useConfetti(active: boolean) {

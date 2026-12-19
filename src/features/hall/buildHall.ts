@@ -29,6 +29,7 @@ export interface HallEdition {
   categories: {
     id: string;
     name: string;
+    description: string | null;
     icon: string | null;
     iconUrl: string | undefined;
     nominees: HallNominee[];
@@ -80,6 +81,7 @@ export function buildHall({ events, categories, nominees, results, urls, tally =
         .map((c) => ({
           id: c.id,
           name: c.name,
+          description: c.description,
           icon: c.icon,
           iconUrl: c.image_media_id ? urls.get(c.image_media_id) : undefined,
           nominees: nominees

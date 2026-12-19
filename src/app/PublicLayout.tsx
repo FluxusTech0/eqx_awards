@@ -1,5 +1,6 @@
-import { Clock, Crown, LayoutGrid, Settings, Vote } from 'lucide-react';
+import { Clock, Crown, LayoutGrid, Menu, Settings, Vote, X } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useState, type KeyboardEvent } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { OscarIcon } from '../components/ui/OscarIcon';
 import { GoldDust } from '../components/ui/effects';
@@ -13,7 +14,7 @@ const ENTER = { opacity: 0, y: 16 };
 const SHOWN = { opacity: 1, y: 0 };
 
 const NAV_ITEM =
-  'flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold transition sm:px-4 sm:text-base';
+  'flex items-center justify-center gap-2 rounded-full border px-4 py-2 font-semibold transition';
 
 function voteClass({ isActive }: { isActive: boolean }) {
   return `${NAV_ITEM} border-gold bg-gold text-black hover:brightness-110 ${isActive ? 'ring-2 ring-white/70' : ''}`;
@@ -31,12 +32,26 @@ export function PublicLayout() {
   const { settings, error } = useSettings();
   const logo = usePublicImage(settings.logo_media_id);
   // primeiro trecho do endereço: trocar de tela no admin não remonta o painel inteiro
-  const section = useLocation().pathname.split('/')[1] ?? '';
+  const { pathname } = useLocation();
+  const section = pathname.split('/')[1] ?? '';
+  // guarda em qual tela o menu do celular foi aberto: mudar de tela fecha sozinho
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === pathname;
+
+  function toggleMenu() {
+    setOpenAt(open ? null : pathname);
+  }
+  function closeMenu() {
+    setOpenAt(null);
+  }
+  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === 'Escape') closeMenu();
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-gold/25 bg-panel px-4 py-3 sm:px-6">
-        <Link to="/" className="flex items-center gap-2 font-display text-xl text-gold">
+      <header onKeyDown={handleKeyDown} className="flex flex-wrap items-center justify-between gap-3 border-b border-gold/25 bg-panel px-4 py-3 sm:px-6">
+        <Link to="/" className="flex min-w-0 flex-1 items-center gap-2 font-display text-lg text-gold md:flex-none md:text-xl">
           {logo ? (
             <img src={logo} alt="" className="h-8 w-auto" />
           ) : (
@@ -44,25 +59,41 @@ export function PublicLayout() {
           )}
           {settings.site_name}
         </Link>
-        <nav aria-label="Principal" className="flex flex-wrap gap-2 sm:gap-3">
+        <button
+          type="button"
+          onClick={toggleMenu}
+          aria-expanded={open}
+          aria-controls="menu-principal"
+          aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+          className="shrink-0 rounded-xl border border-gold/50 p-2 text-gold md:hidden"
+        >
+          {open ? <X aria-hidden className="size-6" /> : <Menu aria-hidden className="size-6" />}
+        </button>
+        {/* no celular o menu fica fechado; em telas largas está sempre à vista */}
+        <nav
+          id="menu-principal"
+          aria-label="Principal"
+          onClick={closeMenu}
+          className={`${open ? 'flex' : 'hidden'} w-full flex-col gap-2 md:flex md:w-auto md:flex-row md:flex-wrap md:gap-3`}
+        >
           <NavLink to="/votar" className={voteClass}>
-            <Vote aria-hidden className="hidden size-4 sm:block" />
+            <Vote aria-hidden className="size-4" />
             Votar
           </NavLink>
           <NavLink to="/categorias" className={navClass}>
-            <LayoutGrid aria-hidden className="hidden size-4 sm:block" />
+            <LayoutGrid aria-hidden className="size-4" />
             Categorias
           </NavLink>
           <NavLink to="/grande-dia" className={navClass}>
-            <Clock aria-hidden className="hidden size-4 sm:block" />
+            <Clock aria-hidden className="size-4" />
             Cerimônia
           </NavLink>
           <NavLink to="/hall-da-fama" className={navClass}>
-            <Crown aria-hidden className="hidden size-4 sm:block" />
+            <Crown aria-hidden className="size-4" />
             Hall da Fama
           </NavLink>
           <NavLink to="/admin" className={navClass}>
-            <Settings aria-hidden className="hidden size-4 sm:block" />
+            <Settings aria-hidden className="size-4" />
             Admin
           </NavLink>
         </nav>

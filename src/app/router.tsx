@@ -28,6 +28,7 @@ const PAGES: Record<(typeof ADMIN_SECTIONS)[number]['path'], ComponentType> = {
   cerimonia: lazy(() => import('../pages/CeremonyControlPage')),
   'hall-da-fama': lazy(() => import('../pages/HallAdminPage')),
   configuracoes: lazy(() => import('../pages/SettingsPage')),
+  backup: lazy(() => import('../pages/BackupPage')),
 };
 
 // Cada tela sob demanda tem o mesmo aviso de carregamento.

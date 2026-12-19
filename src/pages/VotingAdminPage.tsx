@@ -1,3 +1,4 @@
+import { confirmAction } from '../components/ui/confirmStore';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { OscarIcon } from '../components/ui/OscarIcon';
@@ -171,16 +172,27 @@ function Controls({ event, categories, nominees, isActive }: ControlsProps) {
     }
   }
 
-  function open() {
-    if (window.confirm('Abrir a votação? Categorias e indicados ficam travados.')) {
+  async function open() {
+    const accepted = await confirmAction({
+      title: 'Abrir a votação?',
+      message: 'Categorias e indicados ficam travados.',
+      confirmLabel: 'Abrir votação',
+    });
+    if (accepted) {
       void run(() => saveRow('events', { status: 'voting_open' }, event.id));
     }
   }
   function backToDraft() {
     void run(() => saveRow('events', { status: 'draft' }, event.id));
   }
-  function close() {
-    if (window.confirm('Encerrar a votação? Ela não poderá ser reaberta.')) {
+  async function close() {
+    const accepted = await confirmAction({
+      title: 'Encerrar a votação?',
+      message: 'Ela não poderá ser reaberta.',
+      confirmLabel: 'Encerrar',
+      danger: true,
+    });
+    if (accepted) {
       void run(() => closeVoting(event.id));
     }
   }
