@@ -14,6 +14,7 @@ const VotePage = lazy(() => import('../pages/VotePage'));
 const HallPage = lazy(() => import('../pages/HallPage'));
 const StatsPage = lazy(() => import('../pages/StatsPage'));
 const PhraseWallPage = lazy(() => import('../pages/PhraseWallPage'));
+const ClipsPage = lazy(() => import('../pages/ClipsPage'));
 const CountdownPage = lazy(() => import('../pages/CountdownPage'));
 const CategoryShowcasePage = lazy(() => import('../pages/CategoryShowcasePage'));
 const CeremonyPage = lazy(() => import('../pages/CeremonyPage'));
@@ -59,6 +60,7 @@ export const router = createBrowserRouter([
       { path: '/hall-da-fama', element: onDemand(HallPage) },
       { path: '/estatisticas', element: onDemand(StatsPage) },
       { path: '/frases', element: onDemand(PhraseWallPage) },
+      { path: '/cortes', element: onDemand(ClipsPage) },
       {
         element: <RequireAdmin />,
         children: [{ path: '/admin', element: onDemand(AdminLayout), children: adminRoutes }],

@@ -44,6 +44,14 @@ export type CategoryResultsRow = {
   revealed_at: string | null;
 };
 
+export type ClipsRow = {
+  id: string;
+  title: string;
+  game: string;
+  url: string;
+  display_order: number;
+};
+
 export type EventsRow = {
   id: string;
   name: string;
@@ -155,6 +163,7 @@ export type Database = {
       app_settings: Table<AppSettingsRow>;
       categories: Table<CategoriesRow>;
       category_results: Table<CategoryResultsRow>;
+      clips: Table<ClipsRow>;
       events: Table<EventsRow>;
       media_assets: Table<MediaAssetsRow>;
       nominees: Table<NomineesRow>;
@@ -180,6 +189,10 @@ export type Database = {
       phrase_archive: {
         Args: NoArgs;
         Returns: { id: string; text: string; author_name: string | null; year: number }[];
+      };
+      list_clips: {
+        Args: NoArgs;
+        Returns: { id: string; title: string; game: string; url: string }[];
       };
       list_voters: { Args: NoArgs; Returns: { id: string; display_name: string }[] };
       claim_code: { Args: { p_participant_id: string; p_code: string }; Returns: undefined };

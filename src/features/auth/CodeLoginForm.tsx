@@ -13,7 +13,7 @@ async function fetchVoters() {
   return data;
 }
 
-export function CodeLoginForm() {
+export function CodeLoginForm({ submitLabel = 'Entrar e votar' }: { submitLabel?: string }) {
   const queryClient = useQueryClient();
   const voters = useQuery({ queryKey: ['voters'], queryFn: fetchVoters });
 
@@ -64,7 +64,7 @@ export function CodeLoginForm() {
         />
       </label>
       <Button type="submit" className="w-full" disabled={isPending}>
-        {isPending ? 'Entrando…' : 'Entrar e votar'}
+        {isPending ? 'Entrando…' : submitLabel}
       </Button>
       {error && <Message tone="error">{error}</Message>}
     </form>

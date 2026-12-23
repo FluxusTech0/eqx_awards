@@ -156,10 +156,14 @@ describe('encerramento e revelação', () => {
     expect(await as(null, 'select * from public.category_results')).toHaveLength(0);
     expect(await as(ANA, 'select * from public.category_results')).toHaveLength(0);
     await as(ADMIN, `select public.reveal_category('${CATEGORY}')`);
-    expect(await as(null, 'select nominee_id from public.category_results')).toEqual([
+    // revelado continua só para o grupo: sem código, nada
+    for (const user of [null, OUTSIDER]) {
+      expect(await as(user, 'select * from public.category_results')).toHaveLength(0);
+      expect(await as(user, 'select * from public.nominees')).toHaveLength(0);
+    }
+    expect(await as(ANA, 'select nominee_id from public.category_results')).toEqual([
       { nominee_id: NOMINEE_B },
     ]);
-    expect(await as(null, 'select name from public.nominees')).toEqual([{ name: 'B' }]);
   });
 });
 
@@ -201,8 +205,11 @@ describe('código de acesso', () => {
 });
 
 describe('vitrine de categorias', () => {
-  test('visitante vê quem concorre, sem ler a tabela nem os votos', async () => {
-    expect(await as(null, `select name from public.category_nominees('${CATEGORY}')`)).toHaveLength(2);
+  test('só o grupo vê quem concorre, e ninguém lê os votos', async () => {
+    const query = `select name from public.category_nominees('${CATEGORY}')`;
+    await expect(as(null, query)).rejects.toThrow('permission denied');
+    expect(await as(OUTSIDER, query)).toHaveLength(0);
+    expect(await as(ADMIN, query)).toHaveLength(2);
     await expect(as(null, 'select * from public.votes')).rejects.toThrow('permission denied');
   });
 });
@@ -236,7 +243,10 @@ describe('gráfico do Hall da Fama', () => {
         ('${CATEGORY}', '${NOMINEE_A}', 1, now()), ('${CATEGORY}', '${NOMINEE_B}', 1, now()),
         ('${OTHER_CATEGORY}', '${OTHER_NOMINEE}', 0, null);
     `);
-    const rows = await as<{ nominee_id: string }>(null, 'select * from public.hall_results()');
+    await expect(as(null, 'select * from public.hall_results()')).rejects.toThrow('permission denied');
+    await expect(as(null, 'select * from public.phrase_archive()')).rejects.toThrow('permission denied');
+    expect(await as(OUTSIDER, 'select * from public.hall_results()')).toHaveLength(0);
+    const rows = await as<{ nominee_id: string }>(ADMIN, 'select * from public.hall_results()');
     expect(rows.map((r) => r.nominee_id).sort()).toEqual([NOMINEE_A, NOMINEE_B]);
   });
 });
