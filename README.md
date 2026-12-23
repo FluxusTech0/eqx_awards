@@ -25,7 +25,7 @@ Sem `.env`, o site abre em http://localhost:5173 com os valores padrão e um avi
 ## Configurar o Supabase
 
 1. Crie um projeto em https://supabase.com.
-2. Em **SQL Editor**, execute na ordem os arquivos de `supabase/migrations/` (`0001` a `0009`). Cada arquivo roda uma única vez.
+2. Em **SQL Editor**, execute na ordem os arquivos de `supabase/migrations/` (`0001` a `0010`). Cada arquivo roda uma única vez.
 3. Em **Authentication > Sign In / Providers**, ative **Allow anonymous sign-ins** (é o que permite entrar com nome e código). Deixe o provedor **Email** ativo, com **Confirm email** ligado.
 4. Copie `.env.example` para `.env` e preencha a URL e a chave pública do projeto. **Nunca use a chave `service_role`.**
 5. Reinicie o `npm run dev`.

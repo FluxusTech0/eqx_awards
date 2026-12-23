@@ -11,6 +11,8 @@ export interface HallNominee {
   description: string | null;
   imageUrl?: string;
   isWinner: boolean;
+  /** frase da biblioteca que deu origem à indicação */
+  phraseId?: string | null;
   /** a mesma pessoa em categorias diferentes */
   person: string;
   /** participante cadastrado, e não um jogo ou um momento */
@@ -98,6 +100,7 @@ export function buildHall({ events, categories, nominees, results, urls, tally =
               isWinner: winners.has(n.id),
               person: n.participant_id ?? n.name.trim().toLowerCase(),
               isPerson: Boolean(n.participant_id),
+              phraseId: n.phrase_id,
             }))
             .sort((a, b) => Number(b.isWinner) - Number(a.isWinner)),
           votes: tally

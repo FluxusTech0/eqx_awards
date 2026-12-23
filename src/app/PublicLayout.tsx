@@ -1,4 +1,4 @@
-import { ChartColumn, Clock, Crown, LayoutGrid, Menu, Settings, Vote, X } from 'lucide-react';
+import { ChartColumn, Clock, Crown, LayoutGrid, Menu, Quote, Settings, Vote, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState, type KeyboardEvent } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
@@ -91,6 +91,10 @@ export function PublicLayout() {
           <NavLink to="/hall-da-fama" className={navClass}>
             <Crown aria-hidden className="size-4" />
             Hall da Fama
+          </NavLink>
+          <NavLink to="/frases" className={navClass}>
+            <Quote aria-hidden className="size-4" />
+            Frases
           </NavLink>
           <NavLink to="/estatisticas" className={navClass}>
             <ChartColumn aria-hidden className="size-4" />

@@ -50,6 +50,10 @@ ${[...tables.keys()].map((t) => `      ${t}: Table<${pascal(t)}Row>;\n`).join(''
         Args: NoArgs;
         Returns: { category_id: string; nominee_id: string; name: string; description: string | null; votes_count: number }[];
       };
+      phrase_archive: {
+        Args: NoArgs;
+        Returns: { id: string; text: string; author_name: string | null; year: number }[];
+      };
       list_voters: { Args: NoArgs; Returns: { id: string; display_name: string }[] };
       claim_code: { Args: { p_participant_id: string; p_code: string }; Returns: undefined };
       generate_code: { Args: { p_participant_id: string }; Returns: string };
