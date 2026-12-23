@@ -13,6 +13,8 @@ export interface HallNominee {
   isWinner: boolean;
   /** a mesma pessoa em categorias diferentes */
   person: string;
+  /** participante cadastrado, e não um jogo ou um momento */
+  isPerson?: boolean;
 }
 
 export interface HallVote {
@@ -37,7 +39,7 @@ export interface HallEdition {
     votes: HallVote[];
   }[];
   /** quem ganhou na edição, do mais premiado ao menos */
-  awards: { key: string; name: string; categories: string[] }[];
+  awards: { key: string; name: string; isPerson: boolean; categories: string[] }[];
 }
 
 interface HallData {
@@ -53,7 +55,7 @@ function countAwards(categories: HallEdition['categories']): HallEdition['awards
   const people = new Map<string, HallEdition['awards'][number]>();
   for (const category of categories) {
     for (const nominee of category.nominees.filter((n) => n.isWinner)) {
-      const entry = people.get(nominee.person) ?? { key: nominee.person, name: nominee.name, categories: [] };
+      const entry = people.get(nominee.person) ?? { key: nominee.person, name: nominee.name, isPerson: Boolean(nominee.isPerson), categories: [] };
       entry.categories.push(category.name);
       people.set(nominee.person, entry);
     }
@@ -95,6 +97,7 @@ export function buildHall({ events, categories, nominees, results, urls, tally =
               imageUrl: n.image_media_id ? urls.get(n.image_media_id) : undefined,
               isWinner: winners.has(n.id),
               person: n.participant_id ?? n.name.trim().toLowerCase(),
+              isPerson: Boolean(n.participant_id),
             }))
             .sort((a, b) => Number(b.isWinner) - Number(a.isWinner)),
           votes: tally

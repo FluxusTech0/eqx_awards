@@ -95,6 +95,7 @@ export type NomineesRow = {
   image_media_id: string | null;
   display_order: number;
   created_at: string;
+  imported_votes: number | null;
 };
 
 export type ParticipantCodesRow = {

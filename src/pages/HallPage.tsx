@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { useState, type MouseEvent } from 'react';
 import { OscarIcon } from '../components/ui/OscarIcon';
+import { countLabel, formatShare } from '../features/hall/chart';
 import { VoteChart } from '../features/hall/VoteChart';
 import { CategoryIcon } from '../features/categories/CategoryIcon';
 import { ExportButtons } from '../features/export/ExportButtons';
@@ -13,99 +14,121 @@ import { supabase } from '../lib/supabase';
 const HIDDEN = { opacity: 0, y: 24 };
 const SHOWN = { opacity: 1, y: 0 };
 const ONCE = { once: true };
+const PILL =
+  'rounded-full border border-white/25 px-5 py-2 font-semibold transition hover:border-gold hover:text-gold aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:text-black';
 
-/** O vencedor dentro do card: foto, nome e a frase que ganhou. */
-function Winner({ nominee }: { nominee: HallNominee }) {
+type Category = HallEdition['categories'][number];
+
+/** Quanto o vencedor levou dos votos da categoria, quando o banco já libera a contagem. */
+function Score({ category, winner }: { category: Category; winner: HallNominee }) {
+  const total = category.votes.reduce((sum, v) => sum + v.votes, 0);
+  const votes = category.votes.find((v) => v.id === winner.id)?.votes;
+  if (!total || votes === undefined) return null;
+
   return (
-    <div className="flex w-full flex-col items-center gap-3 text-center">
-      {nominee.imageUrl && (
-        <img
-          src={nominee.imageUrl}
-          alt=""
-          loading="lazy"
-          className="h-44 w-full rounded-xl border border-gold/30 bg-black/40 object-contain"
-        />
-      )}
-      <p className="flex items-center justify-center gap-2 font-display text-2xl text-gold">
-        <OscarIcon label="Vencedor" className="h-9 w-auto" />
-        {nominee.name}
+    <div className="space-y-1 text-sm">
+      <p className="flex justify-between gap-2 text-muted">
+        <span>
+          {votes} de {countLabel(total)}
+        </span>
+        <span className="font-semibold text-gold tabular-nums">{formatShare(votes / total)}</span>
       </p>
-      {nominee.description && (
-        <blockquote className="w-full rounded-xl border border-gold/40 bg-gold/10 px-3 py-2 text-lg">
-          “{nominee.description}”
-        </blockquote>
-      )}
+      <div aria-hidden className="h-1.5 rounded-full bg-white/10">
+        <div className="h-full rounded-full bg-gold" style={{ width: `${(votes / total) * 100}%` }} />
+      </div>
     </div>
   );
 }
 
-interface CardProps {
-  category: HallEdition['categories'][number];
-  number: number;
-}
-
-/** Mesmo estilo dos cards de categoria: o que está sob o mouse sobe e os outros recuam. */
-function CategoryCard({ category, number }: CardProps) {
+/** Lido de cima para baixo: qual categoria, quem ganhou, com o quê e por quanto. */
+function CategoryCard({ category }: { category: Category }) {
   const winners = category.nominees.filter((n) => n.isWinner);
   const others = category.nominees.filter((n) => !n.isWinner);
 
   return (
-    // o <motion.li> faz a entrada; a opacidade do hover fica no filho para não brigar com ela
     <motion.li initial={HIDDEN} whileInView={SHOWN} viewport={ONCE}>
-      <div className="h-full transition duration-300 group-hover/grid:opacity-55 hover:!opacity-100">
-        <article className="group flex h-full flex-col gap-4 rounded-2xl border border-white/10 bg-panel p-6 transition duration-300 hover:-translate-y-2 hover:border-gold hover:shadow-[0_18px_50px_-18px_var(--color-gold)] motion-reduce:transform-none">
-          <div className="flex items-start justify-between">
-            <CategoryIcon category={category} className="size-16 transition group-hover:scale-110" />
-            <span className="font-mono text-sm text-muted">{String(number).padStart(2, '0')}</span>
-          </div>
-          <h3 className="font-display text-xl">{category.name}</h3>
-          <div className="flex flex-1 flex-col items-center gap-6 border-t border-white/10 pt-4">
-            {winners.length === 0 && <p className="text-muted">Sem vencedor registrado.</p>}
-            {winners.map((winner) => (
-              <Winner key={winner.id} nominee={winner} />
-            ))}
-          </div>
-          {/* com o gráfico, a legenda já lista todos */}
-          {category.votes.length === 0 && others.length > 0 && (
-            <details className="border-t border-white/10 pt-3 text-sm text-muted">
-              <summary className="cursor-pointer group-hover:text-gold">Demais indicados ({others.length})</summary>
-              <ul className="mt-2 space-y-1">
-                {others.map((nominee) => (
-                  <li key={nominee.id}>
-                    <strong>{nominee.name}</strong>
-                    {nominee.description && ` — “${nominee.description}”`}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-        </article>
-      </div>
+      <article className="flex h-full flex-col gap-4 rounded-2xl border border-white/10 bg-panel p-5 transition hover:border-gold">
+        <header className="flex items-center gap-3 border-b border-white/10 pb-3">
+          <CategoryIcon category={category} className="size-10 text-sm" />
+          <h3 className="text-base leading-snug text-muted">{category.name}</h3>
+        </header>
+        <div className="flex flex-1 flex-col gap-5">
+          {winners.length === 0 && <p className="text-muted">Sem vencedor registrado.</p>}
+          {winners.map((winner) => (
+            <div key={winner.id} className="flex flex-1 flex-col gap-3">
+              {winner.imageUrl && (
+                <img
+                  src={winner.imageUrl}
+                  alt=""
+                  loading="lazy"
+                  className="h-44 w-full rounded-xl bg-black/40 object-contain"
+                />
+              )}
+              <p className="flex items-start gap-2 font-display text-2xl break-words text-gold">
+                <OscarIcon label="Vencedor" className="h-8 w-auto shrink-0" />
+                <span className="min-w-0">{winner.name}</span>
+              </p>
+              {winner.description && <blockquote className="text-lg">“{winner.description}”</blockquote>}
+              <div className="mt-auto">
+                <Score category={category} winner={winner} />
+              </div>
+            </div>
+          ))}
+        </div>
+        {/* com o gráfico, a legenda já lista todos */}
+        {category.votes.length === 0 && others.length > 0 && (
+          <details className="border-t border-white/10 pt-3 text-sm text-muted">
+            <summary className="hover:text-gold">Demais indicados ({others.length})</summary>
+            <ul className="mt-2 space-y-1">
+              {others.map((nominee) => (
+                <li key={nominee.id}>
+                  <strong>{nominee.name}</strong>
+                  {nominee.description && ` — “${nominee.description}”`}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </article>
     </motion.li>
   );
 }
 
-function Awards({ awards }: { awards: HallEdition['awards'] }) {
-  if (awards.length === 0) return null;
+/** Placar das pessoas: jogos e momentos premiados ficam só nos cards das categorias. */
+function Ranking({ awards }: { awards: HallEdition['awards'] }) {
+  const people = awards.filter((a) => a.isPerson);
+  if (people.length === 0) return null;
+  const best = people[0]!.categories.length;
+
   return (
-    <ul aria-label="Premiados" className="flex flex-wrap justify-center gap-4">
-      {awards.map((person) => (
-        <li key={person.key} className="min-w-60 rounded-2xl border border-gold/50 bg-panel p-4 text-center">
-          <p className="font-display text-2xl text-gold">{person.name}</p>
-          <p className="flex items-center justify-center gap-2 font-semibold">
-            <OscarIcon className="h-8 w-auto" />
-            {person.categories.length} {person.categories.length === 1 ? 'prêmio' : 'prêmios'}
-          </p>
-          <ul className="mt-2 flex flex-wrap justify-center gap-2 text-sm">
-            {person.categories.map((category) => (
-              <li key={category} className="rounded-full border border-white/15 px-3 py-0.5">
-                {category}
-              </li>
-            ))}
-          </ul>
-        </li>
-      ))}
-    </ul>
+    <section className="space-y-3 rounded-2xl border border-gold/40 bg-panel p-5">
+      <h3 className="text-xl text-gold">Quem mais ganhou</h3>
+      <ol aria-label="Premiados" className="space-y-2">
+        {people.map((person) => {
+          const total = person.categories.length;
+          // empatados dividem a mesma colocação
+          const position = people.findIndex((p) => p.categories.length === total) + 1;
+          return (
+            <li
+              key={person.key}
+              className={`grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-3 gap-y-1 rounded-xl px-3 py-2 ${
+                total === best ? 'bg-gold/15' : 'bg-white/5'
+              }`}
+            >
+              <span className="font-display text-xl text-gold">{position}º</span>
+              <span className="min-w-0">
+                <span className="block font-display text-lg break-words">{person.name}</span>
+                <span className="hidden text-sm text-muted sm:block">{person.categories.join(' · ')}</span>
+              </span>
+              <span className="flex items-center gap-2 font-semibold whitespace-nowrap">
+                <OscarIcon className="h-7 w-auto" />
+                {total} {total === 1 ? 'prêmio' : 'prêmios'}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }
 
@@ -130,10 +153,10 @@ function Charts({ edition }: { edition: HallEdition }) {
 function Winners({ edition }: { edition: HallEdition }) {
   return (
     <>
-      <Awards awards={edition.awards} />
-      <ul className="group/grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {edition.categories.map((category, index) => (
-          <CategoryCard key={category.id} category={category} number={index + 1} />
+      <Ranking awards={edition.awards} />
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {edition.categories.map((category) => (
+          <CategoryCard key={category.id} category={category} />
         ))}
       </ul>
     </>
@@ -148,6 +171,7 @@ const VIEWS = [
 function Editions() {
   const hall = useHall();
   const [view, setView] = useState<string>('winners');
+  const [editionId, setEditionId] = useState('');
 
   if (hall.error) return <Message tone="error">{errorMessage(hall.error)}</Message>;
   if (!hall.data) return <Loading />;
@@ -155,6 +179,12 @@ function Editions() {
     return <p className="text-center text-muted">Os vencedores aparecem aqui depois da cerimônia.</p>;
   }
   const { Content } = VIEWS.find((v) => v.id === view) ?? VIEWS[0];
+  // sem escolha, vale a mais recente
+  const edition = hall.data.find((e) => e.id === editionId) ?? hall.data[0]!;
+
+  function handleEdition(event: MouseEvent<HTMLButtonElement>) {
+    setEditionId(event.currentTarget.value);
+  }
 
   function handleView(event: MouseEvent<HTMLButtonElement>) {
     setView(event.currentTarget.value);
@@ -162,29 +192,48 @@ function Editions() {
 
   return (
     <>
-      <nav aria-label="Seções do Hall da Fama" className="flex flex-wrap justify-center gap-3">
-        {VIEWS.map((option) => (
+      <nav aria-label="Edições" className="flex flex-wrap items-center justify-center gap-3">
+        <span className="text-sm text-muted">Edição:</span>
+        {hall.data.map((option) => (
           <button
             key={option.id}
             type="button"
             value={option.id}
-            aria-pressed={option.id === view}
-            onClick={handleView}
-            className="rounded-full border border-white/25 px-5 py-2 font-semibold transition hover:border-gold hover:text-gold aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:text-black"
+            title={option.name}
+            aria-pressed={option.id === edition.id}
+            onClick={handleEdition}
+            className={PILL}
           >
-            {option.label}
+            {option.year}
           </button>
         ))}
       </nav>
-      {hall.data.map((edition) => (
-        <section key={edition.id} className="space-y-5">
-          <h2 className="text-center text-3xl">
-            {edition.name} <span className="text-gold">{edition.year}</span>
-          </h2>
-          <ExportButtons edition={edition} />
-          <Content edition={edition} />
-        </section>
-      ))}
+      <section className="space-y-5">
+        <header className="space-y-1 text-center">
+          <h2 className="text-3xl">{edition.name}</h2>
+          <p className="text-muted">
+            {/* o nome costuma já trazer o ano */}
+            {!edition.name.includes(String(edition.year)) && `${edition.year} · `}
+            {edition.categories.length} {edition.categories.length === 1 ? 'categoria' : 'categorias'}
+          </p>
+        </header>
+        <nav aria-label="Seções do Hall da Fama" className="flex flex-wrap justify-center gap-3">
+          {VIEWS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              value={option.id}
+              aria-pressed={option.id === view}
+              onClick={handleView}
+              className={PILL}
+            >
+              {option.label}
+            </button>
+          ))}
+        </nav>
+        <Content key={edition.id} edition={edition} />
+        <ExportButtons key={`export-${edition.id}`} edition={edition} />
+      </section>
     </>
   );
 }
